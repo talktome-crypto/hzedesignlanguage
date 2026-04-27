@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harakati Za Enzi — Design Language System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal:          #2B7A6E;
+      --teal-light:    #3A9585;
+      --teal-dark:     #1B5248;
+      --red:           #B83528;
+      --cream:         #EDE5CF;
+      --cream-dark:    #D5C9B0;
+      --burnt-orange:  #C06030;
+      --sand:          #C9A87A;
+      --dark:          #1C1408;
+      --dark-mid:      #2E2010;
+
+      --font-bold:  'Bebas Neue', 'Impact', sans-serif;
+      --font-serif: 'Cormorant Garamond', 'Georgia', serif;
+      --font-body:  'DM Sans', system-ui, sans-serif;
+
+      /* Grain texture as data URI */
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    /* Grain overlay — sits on top of everything */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: var(--grain);
+      background-size: 200px 200px;
+      opacity: 0.04;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── UTILITIES ─────────────────────────────────── */
+
+    .label {
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .block-rule {
+      border-left: 3px solid var(--burnt-orange);
+      padding: 18px 24px;
+      background: var(--dark);
+      color: var(--cream);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin: 32px 0;
+    }
+
+    /* Chevron / zigzag band — the khanga border motif */
+    .chevron {
+      height: 18px;
+      background-color: var(--teal-dark);
+      background-image:
+        linear-gradient(135deg, var(--dark) 25%, transparent 25%) -9px 0,
+        linear-gradient(225deg, var(--dark) 25%, transparent 25%) -9px 0,
+        linear-gradient(315deg, var(--dark) 25%, transparent 25%),
+        linear-gradient(45deg,  var(--dark) 25%, transparent 25%);
+      background-size: 18px 18px;
+    }
+
+    .chevron-red {
+      height: 18px;
+      background-color: var(--red);
+      background-image:
+        linear-gradient(135deg, var(--dark) 25%, transparent 25%) -9px 0,
+        linear-gradient(225deg, var(--dark) 25%, transparent 25%) -9px 0,
+        linear-gradient(315deg, var(--dark) 25%, transparent 25%),
+        linear-gradient(45deg,  var(--dark) 25%, transparent 25%);
+      background-size: 18px 18px;
+    }
+
+    .chevron-burnt {
+      height: 14px;
+      background-color: var(--burnt-orange);
+      background-image:
+        linear-gradient(135deg, var(--cream) 25%, transparent 25%) -7px 0,
+        linear-gradient(225deg, var(--cream) 25%, transparent 25%) -7px 0,
+        linear-gradient(315deg, var(--cream) 25%, transparent 25%),
+        linear-gradient(45deg,  var(--cream) 25%, transparent 25%);
+      background-size: 14px 14px;
+    }
+
+    /* ── COVER ─────────────────────────────────────── */
+
+    #cover {
+      height: 100vh;
+      min-height: 600px;
+      background-color: var(--dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      color: var(--cream);
+    }
+
+    #cover .bg-monogram {
+      font-family: var(--font-bold);
+      font-size: clamp(200px, 35vw, 480px);
+      line-height: 1;
+      color: var(--teal);
+      opacity: 0.07;
+      position: absolute;
+      user-select: none;
+      pointer-events: none;
+      letter-spacing: -0.02em;
+    }
+
+    #cover .cover-band-top { position: absolute; top: 0; left: 0; right: 0; }
+    #cover .cover-band-bot { position: absolute; bottom: 0; left: 0; right: 0; }
+
+    #cover .cover-content { position: relative; z-index: 2; padding: 0 24px; }
+
+    #cover .pre-title {
+      font-family: var(--font-body);
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--teal-light);
+      margin-bottom: 20px;
+      opacity: 0.85;
+    }
+
+    #cover h1 {
+      font-family: var(--font-bold);
+      font-size: clamp(72px, 15vw, 160px);
+      letter-spacing: 0.08em;
+      line-height: 0.9;
+      color: var(--cream);
+      margin-bottom: 24px;
+    }
+
+    #cover .tagline {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(16px, 2.5vw, 22px);
+      color: var(--sand);
+      margin-bottom: 48px;
+    }
+
+    #cover .doc-meta {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.3;
+    }
+
+    #cover .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #cover .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 32px;
+      background: var(--cream);
+      opacity: 0.3;
+    }
+
+    /* ── DALADALA NAVIGATION ───────────────────────── */
+
+    #route-nav {
+      background: var(--dark-mid);
+      border-top: 2px solid var(--teal);
+      border-bottom: 2px solid var(--teal);
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #route-nav .nav-inner {
+      display: inline-flex;
+      align-items: center;
+      min-width: 100%;
+    }
+
+    #route-nav .route-label {
+      font-family: var(--font-body);
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--teal-light);
+      padding: 0 16px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    #route-nav a {
+      font-family: var(--font-bold);
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      color: var(--cream);
+      text-decoration: none;
+      padding: 12px 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-left: 1px solid rgba(255,255,255,0.07);
+      transition: background 0.15s;
+    }
+
+    #route-nav a:hover { background: rgba(255,255,255,0.05); }
+
+    #route-nav .arr { color: var(--teal-light); font-size: 11px; }
+
+    /* ── PHILOSOPHY ────────────────────────────────── */
+
+    #philosophy {
+      padding: 100px 48px;
+      background: var(--cream);
+    }
+
+    #philosophy .inner { max-width: 760px; margin: 0 auto; }
+
+    #philosophy .section-num {
+      font-family: var(--font-bold);
+      font-size: 120px;
+      color: var(--cream-dark);
+      line-height: 1;
+      display: block;
+      margin-bottom: -36px;
+    }
+
+    #philosophy h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      line-height: 0.95;
+      margin-bottom: 40px;
+    }
+
+    #philosophy .lead {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 2.5vw, 23px);
+      line-height: 1.75;
+      margin-bottom: 20px;
+      color: var(--dark-mid);
+    }
+
+    #philosophy blockquote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(19px, 2.8vw, 26px);
+      line-height: 1.65;
+      border-left: 3px solid var(--burnt-orange);
+      padding: 16px 0 16px 32px;
+      margin: 40px 0;
+      color: var(--dark);
+    }
+
+    #philosophy p {
+      font-size: 15px;
+      line-height: 1.85;
+      color: #3A2E1C;
+      margin-bottom: 12px;
+    }
+
+    /* ── CENTRAL IDEA ──────────────────────────────── */
+
+    #central-idea {
+      background: var(--dark);
+      color: var(--cream);
+      padding: 100px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #central-idea::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 60%, var(--teal-dark) 0%, transparent 65%);
+      opacity: 0.35;
+    }
+
+    #central-idea .inner {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    #central-idea h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(48px, 9vw, 96px);
+      letter-spacing: 0.04em;
+      line-height: 0.9;
+      margin-bottom: 48px;
+    }
+
+    #central-idea h2 em {
+      color: var(--teal-light);
+      font-style: normal;
+    }
+
+    .movement-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 24px;
+      margin: 32px 0 48px;
+    }
+
+    .movement-grid span {
+      font-family: var(--font-bold);
+      font-size: 20px;
+      letter-spacing: 0.12em;
+      color: var(--sand);
+      opacity: 0.55;
+    }
+
+    #central-idea blockquote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(18px, 2.8vw, 26px);
+      line-height: 1.7;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding: 36px 0;
+      max-width: 580px;
+      margin: 0 auto;
+      color: rgba(237, 229, 207, 0.88);
+    }
+
+    /* ── MATERIAL TRUTH ────────────────────────────── */
+
+    #materials {
+      background: var(--cream);
+      padding: 100px 48px;
+    }
+
+    #materials .inner { max-width: 1100px; margin: 0 auto; }
+
+    #materials h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    #materials .sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--burnt-orange);
+      margin-bottom: 48px;
+    }
+
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 2px;
+      margin-bottom: 40px;
+    }
+
+    .mat-card {
+      background: var(--dark);
+      color: var(--cream);
+      padding: 28px 22px;
+    }
+
+    .mat-card .color-bar {
+      height: 3px;
+      margin-bottom: 18px;
+    }
+
+    .mat-card h4 {
+      font-family: var(--font-bold);
+      font-size: 20px;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+
+    .mat-card p {
+      font-size: 13px;
+      line-height: 1.65;
+      opacity: 0.68;
+    }
+
+    /* ── KHANGA DIVIDER ────────────────────────────── */
+
+    .k-divider { overflow: hidden; }
+
+    .k-text-band {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 28px 48px;
+      background: var(--cream);
+    }
+
+    .k-proverb {
+      font-family: var(--font-bold);
+      font-size: clamp(13px, 2vw, 18px);
+      letter-spacing: 0.18em;
+      color: var(--dark);
+    }
+
+    .k-orn { color: var(--teal); font-size: 18px; }
+
+    /* ── VISUAL LANGUAGE ───────────────────────────── */
+
+    #visual-language { background: var(--dark-mid); color: var(--cream); }
+
+    #visual-language .vl-header {
+      background: var(--dark);
+      padding: 70px 48px 48px;
+      border-bottom: 2px solid var(--teal);
+    }
+
+    #visual-language .vl-header h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(40px, 6vw, 72px);
+      letter-spacing: 0.03em;
+      max-width: 1100px;
+      margin: 0 auto;
+      line-height: 0.95;
+    }
+
+    .vl-sub {
+      padding: 72px 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .vl-sub h3 {
+      font-family: var(--font-bold);
+      font-size: 34px;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .vl-sub .vl-tag {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--sand);
+      font-size: 15px;
+      margin-bottom: 28px;
+      display: block;
+    }
+
+    .vl-sub p {
+      font-size: 14px;
+      line-height: 1.75;
+      opacity: 0.75;
+      max-width: 640px;
+      margin-bottom: 20px;
+    }
+
+    /* Daladala demo board */
+    .dala-wrap {
+      margin: 32px 0;
+      max-width: 680px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 4px solid var(--dark);
+      box-shadow: 0 6px 32px rgba(0,0,0,0.55);
+    }
+
+    .dala-board {
+      display: flex;
+      font-family: var(--font-bold);
+      min-height: 90px;
+    }
+
+    .dala-board .dl { flex: 1; background: var(--teal); color: var(--cream); display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 4.5vw, 44px); letter-spacing: 0.05em; padding: 16px 20px; text-align: center; }
+    .dala-board .dc { background: var(--teal); color: rgba(255,255,255,0.72); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 18px; min-width: 120px; border-left: 2px solid rgba(0,0,0,0.18); border-right: 2px solid rgba(0,0,0,0.18); gap: 3px; }
+    .dala-board .dc small { font-family: var(--font-serif); font-style: italic; font-size: 11px; letter-spacing: 0.05em; }
+    .dala-board .dc span { font-size: 13px; letter-spacing: 0.1em; text-align: center; line-height: 1.3; }
+    .dala-board .dr { flex: 1; background: var(--red); color: var(--cream); display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 4.5vw, 44px); letter-spacing: 0.05em; padding: 16px 20px; text-align: center; }
+
+    .dala-bumper {
+      background: var(--dark);
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .headlight { width: 36px; height: 16px; border: 2px solid #444; border-radius: 2px; background: rgba(255,255,255,0.06); }
+    .headlight-o { width: 12px; height: 12px; border-radius: 2px; background: var(--burnt-orange); opacity: 0.8; }
+    .bumper-bar { flex: 1; max-width: 140px; height: 5px; background: #333; border-radius: 2px; }
+
+    /* Khanga demo */
+    .khanga-demo {
+      margin: 32px 0;
+      max-width: 680px;
+      border: 3px solid var(--burnt-orange);
+    }
+
+    .kd-band {
+      height: 20px;
+      background-color: var(--teal-dark);
+      background-image:
+        linear-gradient(135deg, var(--dark) 25%, transparent 25%) -10px 0,
+        linear-gradient(225deg, var(--dark) 25%, transparent 25%) -10px 0,
+        linear-gradient(315deg, var(--dark) 25%, transparent 25%),
+        linear-gradient(45deg,  var(--dark) 25%, transparent 25%);
+      background-size: 20px 20px;
+    }
+
+    .kd-row {
+      background: var(--cream);
+      color: var(--dark);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .kd-row .kd-text {
+      font-family: var(--font-bold);
+      font-size: clamp(13px, 1.8vw, 17px);
+      letter-spacing: 0.14em;
+      flex: 1;
+      text-align: center;
+    }
+
+    .kd-orn { color: var(--teal); font-size: 16px; flex-shrink: 0; }
+    .kd-orn-b { color: var(--burnt-orange); font-size: 16px; flex-shrink: 0; }
+
+    .kd-div {
+      height: 13px;
+      background-color: var(--burnt-orange);
+      background-image:
+        linear-gradient(135deg, var(--cream-dark) 25%, transparent 25%) -6px 0,
+        linear-gradient(225deg, var(--cream-dark) 25%, transparent 25%) -6px 0,
+        linear-gradient(315deg, var(--cream-dark) 25%, transparent 25%),
+        linear-gradient(45deg,  var(--cream-dark) 25%, transparent 25%);
+      background-size: 13px 13px;
+    }
+
+    /* Nusu nusu demo */
+    .nusu-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 32px 0;
+    }
+
+    .nusu-item {
+      flex: 1;
+      min-width: 180px;
+      max-width: 280px;
+    }
+
+    .nusu-visual {
+      height: 160px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .nusu-item .nusu-lbl {
+      font-family: var(--font-body);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .nusu-item p { font-size: 13px; opacity: 0.65; line-height: 1.55; }
+
+    /* Object cards */
+    .obj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 2px;
+      margin: 32px 0;
+    }
+
+    .obj-card {
+      background: rgba(255,255,255,0.04);
+      padding: 28px 20px;
+      border-top: 2px solid rgba(255,255,255,0.06);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .obj-card:hover { border-top-color: var(--teal); background: rgba(255,255,255,0.07); }
+
+    .obj-card .obj-n {
+      font-family: var(--font-bold);
+      font-size: 52px;
+      line-height: 1;
+      color: var(--teal);
+      opacity: 0.15;
+      margin-bottom: 8px;
+    }
+
+    .obj-card h4 { font-family: var(--font-bold); font-size: 20px; letter-spacing: 0.07em; margin-bottom: 6px; }
+
+    .obj-card .obj-meaning {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 12px;
+      color: var(--sand);
+      margin-bottom: 10px;
+    }
+
+    .obj-card p { font-size: 12px; opacity: 0.58; line-height: 1.6; }
+
+    /* Phone grid — art installation reference */
+    .phone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      max-width: 420px;
+      margin: 32px 0;
+    }
+
+    .phone-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-cell svg { width: 64%; height: 64%; }
+
+    /* ── COLOR SYSTEM ──────────────────────────────── */
+
+    #colors {
+      background: var(--cream);
+      padding: 100px 48px;
+    }
+
+    #colors .inner { max-width: 1100px; margin: 0 auto; }
+
+    #colors h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    #colors .sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--burnt-orange);
+      margin-bottom: 48px;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .sw-chip {
+      height: 130px;
+      border-radius: 3px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Noise overlay on each chip */
+    .sw-chip::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: var(--grain);
+      background-size: 200px 200px;
+      opacity: 0.07;
+    }
+
+    .sw-chip.c-teal         { background: var(--teal); }
+    .sw-chip.c-red          { background: var(--red); }
+    .sw-chip.c-cream        { background: var(--cream-dark); border: 1px solid var(--sand); }
+    .sw-chip.c-orange       { background: var(--burnt-orange); }
+    .sw-chip.c-dark         { background: var(--dark); }
+    .sw-chip.c-sand         { background: var(--sand); }
+
+    .sw h4 { font-family: var(--font-bold); font-size: 19px; letter-spacing: 0.07em; margin-bottom: 3px; }
+    .sw .hex { font-family: monospace; font-size: 11px; opacity: 0.45; display: block; margin-bottom: 8px; }
+    .sw .source { font-family: var(--font-serif); font-style: italic; font-size: 13px; line-height: 1.5; opacity: 0.68; }
+
+    /* ── TYPOGRAPHY ────────────────────────────────── */
+
+    #typography {
+      background: var(--dark);
+      color: var(--cream);
+      padding: 100px 48px;
+    }
+
+    #typography .inner { max-width: 1100px; margin: 0 auto; }
+
+    #typography h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      margin-bottom: 48px;
+    }
+
+    .type-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+
+    .type-world { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 32px; }
+
+    .type-world .world-label {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .spec-dala {
+      font-family: var(--font-bold);
+      font-size: clamp(52px, 7.5vw, 88px);
+      letter-spacing: 0.04em;
+      line-height: 0.92;
+      color: var(--cream);
+      margin-bottom: 20px;
+    }
+
+    .spec-khanga {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 4vw, 52px);
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--cream);
+      margin-bottom: 20px;
+    }
+
+    .spec-khanga em { font-style: italic; color: var(--sand); }
+
+    .type-desc { font-size: 13px; opacity: 0.58; line-height: 1.7; margin-bottom: 18px; max-width: 380px; }
+
+    .type-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .type-tag {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.07);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    .type-rule {
+      margin-top: 48px;
+      padding: 32px;
+      background: rgba(255,255,255,0.04);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+    }
+
+    .type-rule p {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      line-height: 1.7;
+      opacity: 0.78;
+    }
+
+    /* ── SPATIAL DESIGN ────────────────────────────── */
+
+    #spatial {
+      background: var(--cream);
+      padding: 100px 48px;
+    }
+
+    #spatial .inner { max-width: 1100px; margin: 0 auto; }
+
+    #spatial h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    #spatial .intro {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 20px;
+      margin-bottom: 48px;
+      color: var(--dark-mid);
+    }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-bottom: 40px;
+    }
+
+    .zone { padding: 40px 28px; background: var(--dark); color: var(--cream); position: relative; overflow: hidden; }
+    .zone.z-teal { background: var(--teal-dark); }
+    .zone.z-mid  { background: var(--dark-mid); }
+
+    .zone::after {
+      content: attr(data-n);
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      font-family: var(--font-bold);
+      font-size: 72px;
+      opacity: 0.06;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .zone .z-influence {
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--teal-light);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .zone.z-teal .z-influence { color: var(--sand); }
+
+    .zone h4 { font-family: var(--font-bold); font-size: 26px; letter-spacing: 0.06em; margin-bottom: 14px; }
+
+    .zone p { font-size: 13px; opacity: 0.65; line-height: 1.65; }
+
+    /* ── OBJECT PLACEMENT ──────────────────────────── */
+
+    #placement {
+      background: var(--burnt-orange);
+      color: var(--cream);
+      padding: 90px 48px;
+    }
+
+    #placement .inner { max-width: 760px; margin: 0 auto; text-align: center; }
+
+    #placement h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      margin-bottom: 40px;
+    }
+
+    .three-q { display: flex; flex-direction: column; gap: 12px; max-width: 440px; margin: 0 auto 40px; text-align: left; }
+
+    .q-item {
+      background: rgba(0,0,0,0.15);
+      padding: 20px 24px;
+    }
+
+    .q-item .q-n {
+      font-family: var(--font-bold);
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      opacity: 0.45;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .q-item p {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    #placement .remove-rule {
+      font-family: var(--font-bold);
+      font-size: 24px;
+      letter-spacing: 0.1em;
+      opacity: 0.88;
+    }
+
+    /* ── TEXTURE & IMPERFECTION ────────────────────── */
+
+    #texture {
+      background: var(--cream);
+      padding: 100px 48px;
+    }
+
+    #texture .inner { max-width: 1100px; margin: 0 auto; }
+
+    #texture h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      margin-bottom: 40px;
+    }
+
+    .allow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+    .allow-col { padding: 40px 32px; }
+    .allow-col.allowed { background: var(--dark); color: var(--cream); }
+    .allow-col.denied  { background: var(--dark-mid); color: var(--cream); }
+
+    .allow-col h3 {
+      font-family: var(--font-bold);
+      font-size: 20px;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+    }
+
+    .allow-col h3.yes { color: var(--teal-light); }
+    .allow-col h3.no  { color: var(--red); }
+
+    .allow-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+    .allow-col li {
+      font-size: 14px;
+      opacity: 0.82;
+      padding-left: 22px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .allow-col li .bullet { position: absolute; left: 0; }
+    .allow-col li .bullet.y { color: var(--teal-light); }
+    .allow-col li .bullet.n { color: var(--red); }
+
+    /* ── DIGITAL ───────────────────────────────────── */
+
+    #digital {
+      background: var(--dark);
+      color: var(--cream);
+      padding: 100px 48px;
+    }
+
+    #digital .inner { max-width: 1100px; margin: 0 auto; }
+
+    #digital h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(36px, 5.5vw, 64px);
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    #digital .sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--sand);
+      margin-bottom: 48px;
+    }
+
+    .digital-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2px;
+    }
+
+    .dig-card { padding: 32px 24px; background: rgba(255,255,255,0.04); border-top: 2px solid rgba(255,255,255,0.06); }
+
+    .dig-card h4 { font-family: var(--font-bold); font-size: 20px; letter-spacing: 0.07em; margin-bottom: 10px; color: var(--teal-light); }
+
+    .dig-card p { font-size: 13px; opacity: 0.62; line-height: 1.65; }
+
+    /* ── FINAL TEST ────────────────────────────────── */
+
+    #final-test {
+      background: var(--dark);
+      color: var(--cream);
+      padding: 120px 48px;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    #final-test .inner { max-width: 820px; margin: 0 auto; }
+
+    #final-test .ft-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--teal-light);
+      display: block;
+      margin-bottom: 32px;
+    }
+
+    #final-test h2 {
+      font-family: var(--font-bold);
+      font-size: clamp(40px, 6.5vw, 80px);
+      letter-spacing: 0.03em;
+      line-height: 0.95;
+      margin-bottom: 52px;
+    }
+
+    .ft-question {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(19px, 2.8vw, 27px);
+      line-height: 1.65;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 40px 0;
+      margin: 40px 0;
+      color: rgba(237, 229, 207, 0.87);
+    }
+
+    .ft-verdict {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      text-align: left;
+      margin-top: 40px;
+    }
+
+    .ft-v {
+      padding: 24px;
+    }
+
+    .ft-v.yes { background: rgba(43, 122, 110, 0.18); border-left: 3px solid var(--teal); }
+    .ft-v.no  { background: rgba(184, 53, 40, 0.14); border-left: 3px solid var(--red); }
+
+    .ft-v strong { font-family: var(--font-bold); font-size: 20px; letter-spacing: 0.07em; display: block; margin-bottom: 8px; }
+    .ft-v p { font-size: 14px; line-height: 1.6; opacity: 0.78; }
+
+    /* ── CLOSING ───────────────────────────────────── */
+
+    #closing {
+      background: var(--teal-dark);
+      color: var(--cream);
+      padding: 110px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #closing .bg-h {
+      font-family: var(--font-bold);
+      font-size: clamp(160px, 28vw, 360px);
+      line-height: 1;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.06;
+      pointer-events: none;
+      user-select: none;
+      color: var(--cream);
+    }
+
+    #closing .inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+
+    #closing .closing-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(20px, 3vw, 30px);
+      line-height: 1.65;
+      margin-bottom: 52px;
+      color: rgba(237, 229, 207, 0.88);
+    }
+
+    #closing .brand-name {
+      font-family: var(--font-bold);
+      font-size: clamp(32px, 6vw, 64px);
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+
+    #closing .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+
+    /* ── RESPONSIVE ────────────────────────────────── */
+
+    @media (max-width: 900px) {
+      .zone-grid { grid-template-columns: 1fr; }
+      .type-cols { grid-template-columns: 1fr; }
+      .allow-grid { grid-template-columns: 1fr; }
+      .ft-verdict { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      #philosophy, #central-idea, #materials, #colors,
+      #typography, #spatial, #placement, #texture,
+      #digital, #final-test, #closing { padding: 64px 24px; }
+      .vl-sub { padding: 56px 24px; }
+      #visual-language .vl-header { padding: 56px 24px 40px; }
+      .k-text-band { padding: 24px; }
+      .dala-board { flex-direction: column; }
+      .dala-board .dc { min-width: auto; border-left: none; border-right: none; border-top: 2px solid rgba(0,0,0,0.18); border-bottom: 2px solid rgba(0,0,0,0.18); }
+      .nusu-grid { flex-direction: column; }
+      .nusu-item { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       COVER
+  ═══════════════════════════════════════════════ -->
+  <section id="cover">
+    <div class="cover-band-top chevron"></div>
+    <div class="bg-monogram">H</div>
+    <div class="cover-content">
+      <p class="pre-title">Harakati Za Enzi — Design Language System</p>
+      <h1>HZE</h1>
+      <p class="tagline">"A Time Capsule of Dar es Salaam"</p>
+      <p class="doc-meta">Version 1.0 &nbsp;&middot;&nbsp; Internal Design Bible &nbsp;&middot;&nbsp; All Surfaces · All Objects · All Time</p>
+    </div>
+    <div class="scroll-hint">scroll</div>
+    <div class="cover-band-bot chevron"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DALADALA NAVIGATION
+  ═══════════════════════════════════════════════ -->
+  <nav id="route-nav" aria-label="Document navigation">
+    <div class="nav-inner">
+      <span class="route-label">ROUTE →</span>
+      <a href="#philosophy"><span class="arr">→</span> Philosophy</a>
+      <a href="#central-idea"><span class="arr">→</span> Central Idea</a>
+      <a href="#materials"><span class="arr">→</span> Materials</a>
+      <a href="#visual-language"><span class="arr">→</span> Visual Language</a>
+      <a href="#colors"><span class="arr">→</span> Color System</a>
+      <a href="#typography"><span class="arr">→</span> Typography</a>
+      <a href="#spatial"><span class="arr">→</span> Spatial Design</a>
+      <a href="#placement"><span class="arr">→</span> Placement Rule</a>
+      <a href="#final-test"><span class="arr">→</span> Final Test</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════
+       01 — CORE PHILOSOPHY
+  ═══════════════════════════════════════════════ -->
+  <section id="philosophy">
+    <div class="inner">
+      <span class="section-num">01</span>
+      <span class="label">Core Philosophy</span>
+      <h2>NOT A CAFÉ.<br>A PRESERVATION<br>MECHANISM.</h2>
+      <p class="lead">Dar es Salaam is a city that doesn't archive itself. It moves too fast. Paint fades. Signs change. Objects disappear.</p>
+      <p class="lead">HZE exists to interrupt that.</p>
+      <blockquote>
+        "We collect fragments of the city—<br>
+        daladala routes, worn paddles, old phones, khanga sayings, chipped paint—<br>
+        and we <strong>freeze them mid-motion.</strong>"
+      </blockquote>
+      <p>Not polished. Not restored to perfection.</p>
+      <p>But <em>held in tension between decay and memory.</em></p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       02 — CENTRAL IDEA
+  ═══════════════════════════════════════════════ -->
+  <section id="central-idea">
+    <div class="inner">
+      <span class="label" style="color:var(--teal-light)">The Central Idea — Section 02</span>
+      <h2>MOVEMENT,<br><em>HELD STILL.</em></h2>
+      <p style="font-family:var(--font-serif);font-style:italic;font-size:18px;opacity:0.75;max-width:580px;margin:0 auto 32px;line-height:1.7;">Dar is defined by movement. HZE design must capture motion… and then stop it.</p>
+      <div class="movement-grid">
+        <span>DALADALAS</span><span>PORTS</span><span>PEOPLE</span>
+        <span>MIGRATION</span><span>TRADE</span><span>NOISE</span>
+        <span>HEAT</span><span>IMPROVISATION</span>
+      </div>
+      <blockquote>
+        "This was in use.<br>
+        Then something happened.<br>
+        And now it is here."
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       03 — MATERIAL TRUTH
+  ═══════════════════════════════════════════════ -->
+  <section id="materials">
+    <div class="inner">
+      <span class="label">Section 03</span>
+      <h2>MATERIAL TRUTH</h2>
+      <p class="sub">Non-negotiable. Nothing should feel new without justification.</p>
+      <div class="materials-grid">
+        <div class="mat-card">
+          <div class="color-bar" style="background:#8B5E3C"></div>
+          <h4>RECLAIMED WOOD</h4>
+          <p>Visible scars, cracks, burn marks. The wood must carry evidence of a previous life. Never sand to smoothness.</p>
+        </div>
+        <div class="mat-card">
+          <div class="color-bar" style="background:var(--teal)"></div>
+          <h4>OXIDIZED METALS</h4>
+          <p>Patina is earned, not applied. Rust rings, salt damage. Evidence of coastal air working on surfaces over years.</p>
+        </div>
+        <div class="mat-card">
+          <div class="color-bar" style="background:var(--burnt-orange)"></div>
+          <h4>MATTE PAINT</h4>
+          <p>Never glossy unless intentional contrast is the point. Matte absorbs light. Gloss repels time.</p>
+        </div>
+        <div class="mat-card">
+          <div class="color-bar" style="background:#7B6B54"></div>
+          <h4>FABRIC WITH HISTORY</h4>
+          <p>Khanga, canvas, sacks. Fabric that has been worn, washed, folded, and lived in before arriving here.</p>
+        </div>
+        <div class="mat-card">
+          <div class="color-bar" style="background:var(--red)"></div>
+          <h4>AGED PLASTICS</h4>
+          <p>Slightly yellowed. Phones, switches, signage. Objects that predate the smartphone era and remember it.</p>
+        </div>
+      </div>
+      <div class="block-rule">
+        We do not simulate age. <em>We reveal it.</em>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       KHANGA PROVERB DIVIDER
+  ═══════════════════════════════════════════════ -->
+  <div class="k-divider">
+    <div class="chevron"></div>
+    <div class="k-text-band">
+      <span class="k-orn">✦</span>
+      <span class="k-proverb">HARAKA HARAKA HAINA BARAKA</span>
+      <span class="k-orn">✦</span>
+      <span class="k-proverb">KILA SAFARI HUANZA NA HATUA YA KWANZA</span>
+      <span class="k-orn">✦</span>
+    </div>
+    <div class="chevron"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       04 — VISUAL LANGUAGE SYSTEMS
+  ═══════════════════════════════════════════════ -->
+  <section id="visual-language">
+    <div class="vl-header">
+      <h2>VISUAL LANGUAGE<br>SYSTEMS</h2>
+    </div>
+
+    <!-- A: DALADALA LANGUAGE -->
+    <div class="vl-sub">
+      <span class="label" style="color:var(--teal-light)">System A</span>
+      <h3>DALADALA LANGUAGE</h3>
+      <span class="vl-tag">Movement & Direction — your navigation + typography system</span>
+      <p>Inspired by route boards, hand-painted lettering, color splits, imperfect symmetry. The daladala route IS the navigation logic. Every wayfinding decision flows from this system.</p>
+
+      <div class="dala-wrap">
+        <div class="dala-board">
+          <div class="dl">VICTORIA</div>
+          <div class="dc">
+            <small>via</small>
+            <span>kahawa<br>kama kawa</span>
+          </div>
+          <div class="dr">MBEZI BEACH</div>
+        </div>
+        <div class="dala-bumper">
+          <div class="headlight-o"></div>
+          <div class="headlight"></div>
+          <div class="headlight"></div>
+          <div class="bumper-bar"></div>
+          <div class="headlight"></div>
+          <div class="headlight"></div>
+          <div class="headlight-o"></div>
+        </div>
+      </div>
+
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:24px;">
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> Always directional — left/right arrows, implied routes</li>
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> Color blocking: teal vs red — never neutral, never decorative</li>
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> Slight misalignment allowed — suggests the human hand</li>
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> Applications: wayfinding, menu sections, signboards, section dividers</li>
+      </ul>
+    </div>
+
+    <!-- B: KHANGA LANGUAGE -->
+    <div class="vl-sub">
+      <span class="label" style="color:var(--teal-light)">System B</span>
+      <h3>KHANGA LANGUAGE</h3>
+      <span class="vl-tag">Voice & Memory — spoken thought made visual</span>
+      <p>Khanga is not decoration. It is spoken thought made visible. Every piece carries a proverb — a truth, a warning, an observation. The tone is observational, not preachy. It feels inherited, not written yesterday.</p>
+
+      <div class="khanga-demo">
+        <div class="kd-band"></div>
+        <div class="kd-row">
+          <span class="kd-orn">✿</span>
+          <span class="kd-text">KAHAWA KAMA KAWA</span>
+          <span class="kd-orn">✿</span>
+        </div>
+        <div class="kd-div"></div>
+        <div class="kd-row">
+          <span class="kd-orn-b">◈</span>
+          <span class="kd-text" style="font-size:clamp(12px,1.5vw,15px)">MZIZI USIOPIGWA HUPAA MBELE</span>
+          <span class="kd-orn-b">◈</span>
+        </div>
+        <div class="kd-div"></div>
+        <div class="kd-row">
+          <span class="kd-orn">✿</span>
+          <span class="kd-text">HARAKA HARAKA HAINA BARAKA</span>
+          <span class="kd-orn">✿</span>
+        </div>
+        <div class="kd-div"></div>
+        <div class="kd-row">
+          <span class="kd-orn-b">✦</span>
+          <span class="kd-text" style="font-size:clamp(11px,1.4vw,14px)">KILA SAFARI HUANZA NA HATUA YA KWANZA</span>
+          <span class="kd-orn-b">✦</span>
+        </div>
+        <div class="kd-band"></div>
+      </div>
+
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:24px;">
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> 3–5 horizontal bands with geometric dividers between each row</li>
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> Borders with geometric repetition: chevrons, diamonds, floral</li>
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> Centered text with flanking ornaments — the frame declares importance</li>
+        <li style="font-size:14px;opacity:0.75;padding-left:20px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--teal-light)">→</span> Applications: wall pieces, tray liners, packaging inserts, coffee bags</li>
+      </ul>
+    </div>
+
+    <!-- C: NUSU NUSU PRINCIPLE -->
+    <div class="vl-sub">
+      <span class="label" style="color:var(--teal-light)">System C</span>
+      <h3>NUSU NUSU PRINCIPLE</h3>
+      <span class="vl-tag">Duality & Time Split — everything exists in two states at once</span>
+      <p>Old and new. Raw and refined. Movement and stillness. Dar and the memory of Dar. The split is not a design choice — it is a philosophical position. Neither state cancels the other.</p>
+
+      <div class="nusu-grid">
+        <div class="nusu-item">
+          <div class="nusu-visual">
+            <div style="height:100%;background:linear-gradient(to right,var(--teal-dark) 50%,#8B5E3C 50%);border-radius:4px;display:flex;align-items:center;justify-content:center;gap:0;">
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:var(--font-bold);font-size:11px;letter-spacing:0.12em;color:rgba(237,229,207,0.6);writing-mode:vertical-rl;transform:rotate(180deg)">COLOUR WASHED</span>
+              </div>
+              <div style="width:1px;height:80%;background:rgba(255,255,255,0.15)"></div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:var(--font-bold);font-size:11px;letter-spacing:0.12em;color:rgba(200,168,122,0.6);writing-mode:vertical-rl;transform:rotate(180deg)">RAW WOOD</span>
+              </div>
+            </div>
+          </div>
+          <span class="nusu-lbl">The Paddle — Nusu Nusu</span>
+          <p>Half color-washed, half untouched. Both states have equal dignity.</p>
+        </div>
+
+        <div class="nusu-item">
+          <div class="nusu-visual">
+            <div style="height:100%;background:linear-gradient(to bottom,var(--teal) 50%,var(--cream-dark) 50%);border-radius:4px;"></div>
+          </div>
+          <span class="nusu-lbl">The Surface — mid-stroke</span>
+          <p>Half-painted walls. A brush that stopped. Not abandoned — chosen.</p>
+        </div>
+
+        <div class="nusu-item">
+          <div class="nusu-visual">
+            <div style="height:100%;display:grid;grid-template-columns:1fr 1fr;border-radius:4px;overflow:hidden;">
+              <div style="background:#1A1408;display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:var(--font-serif);font-style:italic;font-size:12px;color:rgba(255,255,255,0.25)">then</span>
+              </div>
+              <div style="background:var(--cream);display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:var(--font-serif);font-style:italic;font-size:12px;color:rgba(0,0,0,0.25)">now</span>
+              </div>
+            </div>
+          </div>
+          <span class="nusu-lbl">The Frame — repaired</span>
+          <p>Restored but still broken. The repair is visible. That is the point.</p>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.04);border-left:3px solid var(--burnt-orange);padding:20px 24px;margin-top:8px;">
+        <p style="font-family:var(--font-serif);font-style:italic;font-size:17px;line-height:1.6;color:var(--cream);">Nothing should be fully resolved.</p>
+      </div>
+    </div>
+
+    <!-- D: OBJECT ICONOGRAPHY -->
+    <div class="vl-sub">
+      <span class="label" style="color:var(--teal-light)">System D</span>
+      <h3>OBJECT ICONOGRAPHY</h3>
+      <span class="vl-tag">The city expressed through objects — memory anchors, not decoration</span>
+      <p>HZE does not use abstract decoration. It uses objects that carry specific, legible histories. Each object is a compressed story. If it cannot be identified, it does not belong.</p>
+
+      <div class="obj-grid">
+        <div class="obj-card">
+          <div class="obj-n">01</div>
+          <h4>DALADALA</h4>
+          <p class="obj-meaning">Movement, chaos, shared space</p>
+          <p>Use as signage form, layout logic, color-blocking system. The route is the navigation.</p>
+        </div>
+        <div class="obj-card">
+          <div class="obj-n">02</div>
+          <h4>DHOW PADDLE</h4>
+          <p class="obj-meaning">Trade, ocean, history, labor</p>
+          <p>Must feel used, repaired, lived-in. The paddle has been somewhere. Now it rests here.</p>
+        </div>
+        <div class="obj-card">
+          <div class="obj-n">03</div>
+          <h4>ANALOG PHONE</h4>
+          <p class="obj-meaning">Communication before speed</p>
+          <p>A call placed with deliberate effort. Waiting. Pause. Intention before convenience.</p>
+        </div>
+        <div class="obj-card">
+          <div class="obj-n">04</div>
+          <h4>KHANGA</h4>
+          <p class="obj-meaning">The voice of the people</p>
+          <p>Embedded philosophy. A cloth that speaks. Used as language, not pattern.</p>
+        </div>
+        <div class="obj-card">
+          <div class="obj-n">05</div>
+          <h4>THE FRAME</h4>
+          <p class="obj-meaning">Preservation in action</p>
+          <p>Everything important is framed, not just hung. The frame declares: this matters enough to hold.</p>
+        </div>
+      </div>
+
+      <!-- Phone grid — reference to the telephone installation -->
+      <p style="font-size:11px;letter-spacing:0.15em;text-transform:uppercase;opacity:0.35;margin-bottom:16px;margin-top:40px;">Object Reference: Analog Telephone Installation</p>
+      <div class="phone-grid">
+        <!-- Row 1 -->
+        <div class="phone-cell" style="background:var(--red)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.2)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="phone-cell" style="background:var(--cream-dark)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(0,0,0,0.08)" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.12)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="phone-cell" style="background:var(--teal)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.2)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <!-- Row 2 -->
+        <div class="phone-cell" style="background:var(--cream-dark)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(0,0,0,0.08)" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.12)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="phone-cell" style="background:var(--teal)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.2)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="phone-cell" style="background:var(--cream-dark)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(0,0,0,0.08)" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.12)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <!-- Row 3 -->
+        <div class="phone-cell" style="background:var(--teal)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.2)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="phone-cell" style="background:var(--cream-dark)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(0,0,0,0.08)" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.12)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="17" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="30" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/><circle cx="40" cy="24" r="2.5" fill="rgba(0,0,0,0.3)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(0,0,0,0.25)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(0,0,0,0.1)" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="phone-cell" style="background:var(--red)">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="6" width="44" height="34" rx="3" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+            <rect x="14" y="12" width="32" height="20" rx="2" fill="rgba(0,0,0,0.2)"/>
+            <circle cx="20" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="17" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="20" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="30" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/><circle cx="40" cy="24" r="2.5" fill="rgba(255,255,255,0.4)"/>
+            <path d="M18 42 Q30 38 42 42" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none"/>
+            <ellipse cx="14" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+            <ellipse cx="46" cy="46" rx="5" ry="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       05 — COLOR SYSTEM
+  ═══════════════════════════════════════════════ -->
+  <section id="colors">
+    <div class="inner">
+      <span class="label">Section 05</span>
+      <h2>COLOR SYSTEM</h2>
+      <p class="sub">Derived, not picked. Found colors that existed before this brand.</p>
+
+      <div class="swatches">
+        <div class="sw">
+          <div class="sw-chip c-teal"></div>
+          <h4>TEAL</h4>
+          <span class="hex">#2B7A6E</span>
+          <span class="source">Oxidized metal. The ocean remembered. A dhow anchor left in salt water for twenty years.</span>
+        </div>
+        <div class="sw">
+          <div class="sw-chip c-red"></div>
+          <h4>DALADALA RED</h4>
+          <span class="hex">#B83528</span>
+          <span class="source">The side panel of every daladala that has run the Victoria–Mbezi route. Urgency. Motion that never stopped.</span>
+        </div>
+        <div class="sw">
+          <div class="sw-chip c-cream"></div>
+          <h4>AGED CREAM</h4>
+          <span class="hex">#EDE5CF</span>
+          <span class="source">Walls that were once white. Khanga washed three hundred times. Time made visible on a surface.</span>
+        </div>
+        <div class="sw">
+          <div class="sw-chip c-orange"></div>
+          <h4>BURNT ORANGE</h4>
+          <span class="hex">#C06030</span>
+          <span class="source">Red earth after dry season. Coffee grounds on white ceramic. The city floor at five in the morning.</span>
+        </div>
+        <div class="sw">
+          <div class="sw-chip c-dark"></div>
+          <h4>DEEP DARK</h4>
+          <span class="hex">#1C1408</span>
+          <span class="source">Charred wood. The underside of a boat hull. The shadow inside a closed market stall at midday.</span>
+        </div>
+        <div class="sw">
+          <div class="sw-chip c-sand"></div>
+          <h4>SAND</h4>
+          <span class="hex">#C9A87A</span>
+          <span class="source">Mbezi beach at low tide. The handle of a worn paddle. Natural wax on reclaimed hardwood.</span>
+        </div>
+      </div>
+
+      <div class="block-rule">
+        Colors must feel like they existed before the brand. If it looks like it was chosen by a designer, reconsider it.
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       06 — TYPOGRAPHY
+  ═══════════════════════════════════════════════ -->
+  <section id="typography">
+    <div class="inner">
+      <span class="label" style="color:rgba(237,229,207,0.35)">Section 06</span>
+      <h2>TYPOGRAPHY<br>SYSTEM</h2>
+
+      <div class="type-cols">
+        <div class="type-world">
+          <span class="world-label">World 01 — Daladala Type</span>
+          <div class="spec-dala">VICTORIA<br>→ MBEZI</div>
+          <p class="type-desc">Bold. Functional. Slightly imperfect spacing. This is the language of route boards, signage, destinations. It does not invite reading — it demands it. All caps. High contrast. Directional at all times.</p>
+          <div class="type-tags">
+            <span class="type-tag">All Caps</span>
+            <span class="type-tag">Bold Weight</span>
+            <span class="type-tag">Wide Tracking</span>
+            <span class="type-tag">High Contrast</span>
+            <span class="type-tag">Directional</span>
+            <span class="type-tag">Functional</span>
+          </div>
+        </div>
+
+        <div class="type-world">
+          <span class="world-label">World 02 — Khanga Type</span>
+          <div class="spec-khanga">
+            <em>Haraka haraka<br>haina baraka.</em>
+          </div>
+          <p class="type-desc">Structured. Repetitive. Balanced. Slightly ornamental. This is the language of inherited wisdom — text that has been passed down, not written fresh this morning. Italic as default.</p>
+          <div class="type-tags">
+            <span class="type-tag">Serif</span>
+            <span class="type-tag">Italic Preferred</span>
+            <span class="type-tag">Measured Rhythm</span>
+            <span class="type-tag">Centered</span>
+            <span class="type-tag">Philosophical</span>
+            <span class="type-tag">Inherited</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="type-rule">
+        <p>Typography should feel <strong style="font-style:normal;color:var(--teal-light)">used</strong>, not designed.<br>If it looks like it came from a type specimen, it doesn't belong here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       07 — SPATIAL DESIGN
+  ═══════════════════════════════════════════════ -->
+  <section id="spatial">
+    <div class="inner">
+      <span class="label">Section 07</span>
+      <h2>SPATIAL DESIGN</h2>
+      <p class="intro">"A place where objects came to rest after traveling."</p>
+
+      <div class="zone-grid">
+        <div class="zone" data-n="01">
+          <span class="z-influence">Daladala Influence</span>
+          <h4>MOVEMENT ZONE</h4>
+          <p>Entry. Ordering. Directional and active. You arrive here and the space tells you where to go — just like a daladala route board. Clear paths. Legible hierarchy.</p>
+        </div>
+        <div class="zone z-teal" data-n="02">
+          <span class="z-influence">Khanga Influence</span>
+          <h4>PAUSE ZONE</h4>
+          <p>Seating areas. Framed khanga works. Quiet and reflective. The city outside; stillness inside. A moment between arriving and leaving.</p>
+        </div>
+        <div class="zone z-mid" data-n="03">
+          <span class="z-influence">Object Density</span>
+          <h4>ARCHIVE ZONE</h4>
+          <p>Walls dense with objects. Paddles, phones, signage collected from the city. Every surface has a story — if you stay long enough to ask.</p>
+        </div>
+      </div>
+
+      <div class="block-rule">
+        Layout principles mirror street logic: clear movement paths (like streets), clusters (like neighbourhoods), moments of pause (like waiting at a stop).
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       08 — OBJECT PLACEMENT RULE
+  ═══════════════════════════════════════════════ -->
+  <section id="placement">
+    <div class="inner">
+      <span class="label" style="color:rgba(255,255,255,0.45)">Section 08</span>
+      <h2>OBJECT PLACEMENT<br>RULE</h2>
+      <p style="font-family:var(--font-serif);font-style:italic;font-size:18px;opacity:0.85;margin-bottom:40px;line-height:1.65;">Nothing is randomly placed. Every object must answer three questions before it is allowed to stay.</p>
+
+      <div class="three-q">
+        <div class="q-item">
+          <span class="q-n">01</span>
+          <p>Where was this before it arrived here?</p>
+        </div>
+        <div class="q-item">
+          <span class="q-n">02</span>
+          <p>Why is it in this specific place, not another?</p>
+        </div>
+        <div class="q-item">
+          <span class="q-n">03</span>
+          <p>What does this object remember?</p>
+        </div>
+      </div>
+
+      <p class="remove-rule">IF IT CANNOT ANSWER → REMOVE IT.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       KHANGA PROVERB DIVIDER — red
+  ═══════════════════════════════════════════════ -->
+  <div class="k-divider">
+    <div class="chevron-red"></div>
+    <div class="k-text-band" style="background:var(--cream-dark)">
+      <span class="k-orn" style="color:var(--red)">✦</span>
+      <span class="k-proverb">PERFECTION KILLS THE CONCEPT</span>
+      <span class="k-orn" style="color:var(--red)">✦</span>
+    </div>
+    <div class="chevron-red"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       09 — TEXTURE & IMPERFECTION
+  ═══════════════════════════════════════════════ -->
+  <section id="texture">
+    <div class="inner">
+      <span class="label">Section 09</span>
+      <h2>TEXTURE &amp;<br>IMPERFECTION</h2>
+
+      <div class="allow-grid">
+        <div class="allow-col allowed">
+          <h3 class="yes">ALLOWED ✓</h3>
+          <ul>
+            <li><span class="bullet y">→</span> Paint fading naturally over time</li>
+            <li><span class="bullet y">→</span> Uneven edges and irregular borders</li>
+            <li><span class="bullet y">→</span> Visible repair marks and seams</li>
+            <li><span class="bullet y">→</span> Intentional misalignment</li>
+            <li><span class="bullet y">→</span> The human hand being visible in the work</li>
+            <li><span class="bullet y">→</span> Objects that show their age honestly</li>
+          </ul>
+        </div>
+        <div class="allow-col denied">
+          <h3 class="no">NOT ALLOWED ✗</h3>
+          <ul>
+            <li><span class="bullet n">✗</span> Artificial distressing that looks performed</li>
+            <li><span class="bullet n">✗</span> Over-designed symmetry and precision</li>
+            <li><span class="bullet n">✗</span> Clean, sterile, clinical finishes</li>
+            <li><span class="bullet n">✗</span> Decoration that cannot be explained</li>
+            <li><span class="bullet n">✗</span> Anything that feels chosen by software</li>
+            <li><span class="bullet n">✗</span> Age that was applied, not lived</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       10 — DIGITAL EXTENSION
+  ═══════════════════════════════════════════════ -->
+  <section id="digital">
+    <div class="inner">
+      <span class="label" style="color:rgba(237,229,207,0.35)">Section 10</span>
+      <h2>DIGITAL<br>EXTENSION</h2>
+      <p class="sub">The website is not a catalogue. It is a digital version of the space.</p>
+
+      <div class="digital-grid">
+        <div class="dig-card">
+          <h4>SCROLL = WALKING</h4>
+          <p>Movement through the site should feel like moving through zones. Each section has a distinct atmosphere. You arrive. You pause. You move on.</p>
+        </div>
+        <div class="dig-card">
+          <h4>SECTIONS = ZONES</h4>
+          <p>The movement zone, pause zone, and archive zone map directly to digital sections. The same logic governs the space and the screen.</p>
+        </div>
+        <div class="dig-card">
+          <h4>OBJECTS = DISCOVERIES</h4>
+          <p>Content appears as if found, not announced. No hero banners. No polished sliders. Things reveal themselves as you stay longer.</p>
+        </div>
+        <div class="dig-card">
+          <h4>TEXTURE ON SCREEN</h4>
+          <p>Layered backgrounds. Grain overlays. Parallax that is slow and heavy, not smooth and fast. The screen should feel like a surface, not a window.</p>
+        </div>
+        <div class="dig-card">
+          <h4>SOUND (OPTIONAL)</h4>
+          <p>Distant city ambience. Not music — texture. The hum of a port. A daladala reversing. Something that reminds you of a specific place.</p>
+        </div>
+        <div class="dig-card">
+          <h4>TYPOGRAPHY IN MOTION</h4>
+          <p>Daladala type arrives like a destination board flipping. Khanga text appears as if it has always been there, only just noticed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       11 — THE FINAL TEST
+  ═══════════════════════════════════════════════ -->
+  <section id="final-test">
+    <div class="inner">
+      <span class="ft-label">Section 11 — The Final Test</span>
+      <h2>BEFORE ANYTHING<br>IS APPROVED,<br>ASK THIS.</h2>
+
+      <p class="ft-question">
+        "Does this feel like it could have existed in Dar es Salaam<br>
+        ten years ago…<br>
+        but only now has someone decided to preserve it?"
+      </p>
+
+      <div class="ft-verdict">
+        <div class="ft-v yes">
+          <strong>IF YES →</strong>
+          <p>It belongs in HZE. Commission it. Build it. Hang it. Place it with intention.</p>
+        </div>
+        <div class="ft-v no">
+          <strong>IF NO →</strong>
+          <p>It's just design. Remove it. It has no right to occupy this space.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       CLOSING
+  ═══════════════════════════════════════════════ -->
+  <div class="chevron" style="background-color:var(--teal-dark)"></div>
+  <section id="closing">
+    <div class="bg-h">H</div>
+    <div class="inner">
+      <p class="closing-text">
+        You are not designing a café.<br><br>
+        You are building <em>a place where Dar es Salaam<br>pauses long enough to be remembered.</em>
+      </p>
+      <p class="brand-name">HARAKATI ZA ENZI</p>
+      <p class="brand-sub">Kahawa Kama Kawa &nbsp;·&nbsp; Dar es Salaam</p>
+    </div>
+  </section>
+  <div class="chevron" style="background-color:var(--teal-dark)"></div>
+
+</body>
+</html>
